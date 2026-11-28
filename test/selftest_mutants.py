@@ -7,7 +7,9 @@ SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = "service.tvlight/resources/lib/tvlight.py"
 SERVICE = "service.tvlight/resources/lib/kodi_service.py"
 MUTANTS = [
-    (ENGINE, "R/B not swapped (XR24)", "[(rr, g, b) for b, g, rr, _ in im.getdata()]", "[(b, g, rr) for b, g, rr, _ in im.getdata()]"),
+    (ENGINE, "pixels always getdata", "return flat() if flat else im.getdata()", "return im.getdata()"),
+    (ENGINE, "pixels never falls back", "return flat() if flat else im.getdata()", "return im.get_flattened_data()"),
+    (ENGINE, "R/B not swapped (XR24)", "[(rr, g, b) for b, g, rr, _ in pixels(im)]", "[(b, g, rr) for b, g, rr, _ in pixels(im)]"),
     (ENGINE, "NV12 Cb/Cr swapped", "u, v = ((c, box) for c in img.split())", "v, u = ((c, box) for c in img.split())"),
     (ENGINE, "P030 Cb/Cr swapped", "cb, cr = Image.frombytes(\"LA\"", "cr, cb = Image.frombytes(\"LA\""),
     (ENGINE, "SAND reads the wrong column", "base = c * self.cstride + ", "base = max(0, c - 1) * self.cstride + "),

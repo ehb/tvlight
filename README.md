@@ -11,20 +11,21 @@ returns to its own light after its realtime timeout (2.5 s by default).
 
 ## Why
 
-On LibreELEC 12 (Kodi 21 with GBM/DRM and the V4L2 video decoders) the classic software
-grabbers do not see the picture: Kodi draws video and GUI on separate DRM planes, and
-the video plane is often not even linear. The usual advice is an HDMI splitter plus a USB
+On LibreELEC 12 and 13 (Kodi 21 and 22 with GBM/DRM and the V4L2 video decoders) the
+classic software grabbers do not see the picture: Kodi draws video and GUI on separate DRM
+planes, and the video plane is often not even linear. The usual advice is an HDMI splitter plus a USB
 capture stick. tvlight reads the planes directly instead, in every format the Pi 4 uses.
 
 ## Requirements
 
-- Raspberry Pi 4 with LibreELEC 12 (Kodi 21). Other vc4/KMS setups may work; the Pi 5
-  (different video decoder) is untested.
+- Raspberry Pi 4 with LibreELEC 12 (Kodi 21) or LibreELEC 13 (Kodi 22; tested on its beta and
+  nightlies). Other vc4/KMS setups may work; the Pi 5 (different video decoder) is untested.
 - A WLED controller on the network with DDP (on by default, UDP port 4048). LED numbers
   in tvlight are the ones WLED receives realtime data on: by default counted over the
   whole strip (a WLED ledmap applies); with WLED's "Use main segment only" relative to the
   main segment.
-- Python 3 with Pillow 10 or newer on the box -- LibreELEC 12 ships both.
+- Python 3 with Pillow 10 or newer on the box -- LibreELEC 12 ships both (Pillow 10.2),
+  LibreELEC 13 too (Pillow 13).
 
 ## Install
 

@@ -381,6 +381,25 @@ def test_pick():
     got = [T.pick(planes)[1] for planes, _ in cases]
     check("pick: GUI alone > video > GUI with alpha", got == [w for _, w in cases], got)
 
+def test_pixels():
+    # Pillow >= 12.1 has get_flattened_data() and deprecates getdata(); older ones only getdata().
+    class New:
+        def get_flattened_data(self):
+            return ((1, 2, 3),)
+
+        def getdata(self):
+            raise AssertionError("getdata used although get_flattened_data exists")
+
+    class Old:
+        def getdata(self):
+            return [(4, 5, 6)]
+
+    try:
+        got = (list(T.pixels(New())), list(T.pixels(Old())))
+    except AssertionError as e:
+        got = str(e)
+    check("pixels: get_flattened_data when there, else getdata", got == ([(1, 2, 3)], [(4, 5, 6)]), got)
+
 def test_config_copy():
     raw = {"edges": [{"edge": "left", "leds": 5}]}
     T.load_config(raw)
@@ -933,6 +952,7 @@ def run_all(extra=()):
     run_test(test_depth)
     run_test(test_odd_width)
     run_test(test_config_copy)
+    run_test(test_pixels)
     run_test(test_pick)
     run_test(test_format_handles_closed)
     run_test(test_test_pattern)

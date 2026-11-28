@@ -14,6 +14,13 @@
 import ctypes, fcntl, json, mmap, os, socket, struct, sys, threading, time
 from PIL import Image
 
+
+def pixels(im):
+    """All pixel values of an image, row by row. Pillow 12.1 added get_flattened_data();
+    getdata() is deprecated from then on and goes away in Pillow 14 (LibreELEC 12 ships 10.2)."""
+    flat = getattr(im, "get_flattened_data", None)
+    return flat() if flat else im.getdata()
+
 # --- configuration -----------------------------------------------------------
 
 # Edges: "first" = first LED of this edge in WLED's main segment, "leds" = LEDs on it
@@ -488,7 +495,7 @@ class Frame:
                     # probes of the last column whose pixel lies in the padding take the
                     # value of the last probe inside the picture
                     last_k = max(0, (w_last - span) // span)
-                    row = list(grid.crop((0, ncols - 1, pw, ncols)).getdata())
+                    row = list(pixels(grid.crop((0, ncols - 1, pw, ncols))))
                     row[last_k + 1:] = [row[last_k]] * (pw - last_k - 1)
                     fix = Image.new("F", (pw, 1))
                     fix.putdata(row)
@@ -496,7 +503,7 @@ class Frame:
                 # the columns side by side, one probe stretched over its pixels, zones over x
                 line = Image.frombytes("F", (pw * ncols, 1), grid.tobytes())
                 line = line.resize((pw * ncols * span, 1), Image.NEAREST)
-                out.append(self.code(list(line.resize((count, 1), Image.BOX, box=(x0, 0, x1, 1)).getdata()), chroma))
+                out.append(self.code(list(pixels(line.resize((count, 1), Image.BOX, box=(x0, 0, x1, 1)))), chroma))
             return out
         y, = profile(False)
         cb, cr = profile(True)
@@ -540,14 +547,14 @@ def _zones(items, count, across):
         out = [0.0] * count
         for im, box in items:
             weight = _size((im, box))[0] / total
-            for i, v in enumerate(im.resize((1, count), Image.BOX, box=box).getdata()):
+            for i, v in enumerate(pixels(im.resize((1, count), Image.BOX, box=box))):
                 out[i] += v * weight
         return out
     # across: one item -- linear planes and RGB; SAND strips go through Frame.sand_across
     if len(items) != 1:
         raise ValueError("zones across several items: use Frame.sand_across")
     im, box = items[0]
-    return list(im.resize((count, 1), Image.BOX, box=box).getdata())
+    return list(pixels(im.resize((count, 1), Image.BOX, box=box)))
 
 class Bars:
     """Letterbox bars burnt into the video: black rows at the top and the bottom.
@@ -628,7 +635,7 @@ def frame_colors(buf, cmd, wanted, csc=DEFAULT_CSC, depth=EDGE, bars=None, now=N
             if f.rgb:
                 im = f.rgb_rect(*r)
                 im = im.resize((count, 1) if across else (1, count), Image.BOX)
-                out[edge, count] = [(rr, g, b) for b, g, rr, _ in im.getdata()]
+                out[edge, count] = [(rr, g, b) for b, g, rr, _ in pixels(im)]
                 continue
             if across and f.sand:
                 out[edge, count] = ycc_to_rgb(*f.sand_across(*r, count), csc)
